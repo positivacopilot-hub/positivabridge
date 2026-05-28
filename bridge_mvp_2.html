@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Positiva Bridge · MVP</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- Libs -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+<style>
+:root{
+  --ink:#0B1020; --cream:#F4EFE6; --white:#FFFFFF;
+  --blue:#3D9BFF; --blue2:#1A65E5;
+  --green:#1D8F6A; --greenL:#2BB188;
+  --red:#E5484D; --amber:#E0A82E;
+  --mut:#8FA3C4; --rule:#1E2A45; --card:#121A30;
+  --bg-grad: radial-gradient(circle at 18% 88%, rgba(26,101,229,0.38) 0%, rgba(16,58,134,0.18) 45%, rgba(10,15,28,0) 100%),
+             radial-gradient(circle at 92% 10%, rgba(61,155,255,0.16) 0%, rgba(10,15,28,0) 60%),
+             #0B1020;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg-grad);min-height:100vh;color:var(--cream);font-family:"Manrope",system-ui,sans-serif;font-size:14px}
+h1,h2,h3{font-family:"Nunito",sans-serif;margin:0;font-weight:800;letter-spacing:-0.01em}
+.kicker{font-family:"Space Grotesk",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);font-weight:700}
+.muted{color:var(--mut)}
+.app{max-width:1400px;margin:0 auto;padding:32px 40px 80px}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.brand svg{width:44px;height:44px}
+.brand .wm{font-family:"Nunito",sans-serif;font-weight:800;font-size:22px;line-height:1}
+.brand .wm .light{font-weight:300;margin-left:6px}
+.brand .wm .dot{color:var(--green)}
+.brand .sub{font-family:"Manrope",sans-serif;font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.18em;margin-top:4px}
+.divider{height:1px;background:var(--rule);margin:24px 0 32px}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:10px;padding:12px 20px;font-family:"Manrope";font-size:14px;font-weight:700;cursor:pointer;transition:all .15s ease}
+.btn-primary{background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,101,229,.4)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{background:var(--greenL)}
+.btn-ghost{background:transparent;border:1px solid var(--rule);color:var(--cream)}
+.btn-ghost:hover{border-color:var(--blue)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:24px;margin-bottom:20px}
+.card h2{font-size:20px;margin-bottom:6px}
+.card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+
+/* form */
+label{display:block;font-family:"Space Grotesk";font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:6px;font-weight:700}
+.input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;color:var(--cream);font-family:"Manrope";font-size:13.5px}
+.input:focus{outline:none;border-color:var(--blue);background:rgba(255,255,255,.06)}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.row > *{flex:1;min-width:200px}
+
+/* dropzone */
+.dropzone{border:2px dashed var(--rule);border-radius:14px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .15s ease;background:rgba(255,255,255,.02)}
+.dropzone:hover,.dropzone.dragover{border-color:var(--blue);background:rgba(61,155,255,.06)}
+.dropzone .icon{width:64px;height:64px;margin:0 auto 16px;background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);border-radius:14px;display:flex;align-items:center;justify-content:center}
+.dropzone .icon svg{width:32px;height:32px;color:#fff}
+.dropzone h3{font-size:18px;margin-bottom:8px}
+.dropzone .badges{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.06);border:1px solid var(--rule);border-radius:6px;padding:4px 10px;font-family:"Space Grotesk";font-size:10px;letter-spacing:.1em;color:var(--mut)}
+
+/* progresso */
+.progress-list .item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.progress-list .item:last-child{border:none}
+.progress-list .name{flex:1;font-size:13px;color:var(--cream)}
+.progress-list .status{font-family:"Space Grotesk";font-size:11px;color:var(--mut);min-width:120px;text-align:right}
+.progress-list .status.ok{color:var(--greenL)}
+.progress-list .status.err{color:var(--red)}
+.bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;flex:0 0 80px}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .3s ease}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 18px}
+.stat .label{font-family:"Space Grotesk";font-size:10px;letter-spacing:.18em;color:var(--mut);text-transform:uppercase}
+.stat .value{font-family:"Nunito";font-weight:800;font-size:24px;color:var(--cream);margin-top:6px;letter-spacing:-0.02em}
+.stat.green{background:rgba(29,143,106,.12);border-color:rgba(29,143,106,.32)}
+.stat.green .label{color:rgba(29,143,106,.85)}
+
+/* layout triagem */
+.layout{display:grid;grid-template-columns:1fr 320px;gap:20px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.col{background:var(--card);border:1px solid var(--rule);border-radius:12px;display:flex;flex-direction:column;min-height:300px;max-height:600px}
+.col-head{padding:14px 18px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between}
+.col-head .dot{width:8px;height:8px;border-radius:50%;margin-right:8px;display:inline-block;vertical-align:middle}
+.col-head .name{font-weight:700;font-size:14px}
+.col-head .count{font-family:"Space Grotesk";font-size:11px;color:var(--mut)}
+.col.aptos .dot{background:var(--green)}
+.col.bloq .dot{background:var(--red)}
+.col.duv .dot{background:var(--amber)}
+.col-body{flex:1;overflow-y:auto;padding:8px}
+.col-body::-webkit-scrollbar{width:6px}
+.col-body::-webkit-scrollbar-thumb{background:var(--rule);border-radius:3px}
+.tit{background:rgba(255,255,255,.02);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.tit .nome{font-weight:700;font-size:12.5px;color:var(--cream);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tit .meta{display:flex;justify-content:space-between;font-family:"Space Grotesk";font-size:11px;color:var(--mut)}
+.tit .val{font-weight:700;color:var(--cream)}
+.tit .motivo{margin-top:6px;font-size:11px;color:var(--red);font-style:italic}
+.tit .motivo.amber{color:var(--amber)}
+.tit .actions{display:flex;gap:6px;margin-top:8px}
+.tit .actions .btn{padding:5px 10px;font-size:11px;border-radius:6px;flex:1}
+.tit .actions .b-incl{background:var(--green);color:#fff;border:none}
+.tit .actions .b-bloq{background:transparent;border:1px solid var(--red);color:var(--red)}
+
+/* painel de regras */
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.rule{padding:12px 0;border-bottom:1px solid var(--rule)}
+.rule:last-child{border:none}
+.rule-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rule-name{font-weight:700;font-size:13px}
+.rule-desc{font-size:11.5px;color:var(--mut);line-height:1.45}
+.rule-val{margin-top:8px;display:flex;align-items:center;gap:8px}
+.rule-val .input{width:120px;padding:6px 10px;font-size:12px}
+.rule-val .unit{font-size:11px;color:var(--mut)}
+
+/* toggle */
+.toggle{position:relative;width:38px;height:22px;background:var(--rule);border-radius:11px;cursor:pointer;transition:background .15s ease;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:left .15s ease}
+.toggle.on::after{left:18px}
+
+/* sucesso */
+.success-card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:40px;text-align:center}
+.success-card .check{width:80px;height:80px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.success-card .check svg{width:40px;height:40px;color:#fff}
+.success-card h2{font-size:24px;margin-bottom:10px}
+.success-card p{color:var(--mut);margin-bottom:24px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:600px;margin:0 auto 24px}
+.metric{padding:14px}
+.metric .v{font-family:"Nunito";font-weight:800;font-size:22px;color:var(--green)}
+.metric .l{font-size:11px;color:var(--mut);margin-top:4px}
+
+/* hidden */
+.hidden{display:none !important}
+
+/* alerta */
+.alert{padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:16px;border-left:3px solid}
+.alert.warn{background:rgba(224,168,46,.08);border-color:var(--amber);color:#E8D9B5}
+.alert.err{background:rgba(229,72,77,.08);border-color:var(--red);color:#F8C5C5}
+.alert.info{background:rgba(61,155,255,.06);border-color:var(--blue);color:#C9DBF5}
+
+footer{margin-top:60px;text-align:center;font-family:"Space Grotesk";font-size:10px;color:rgba(255,255,255,.3);letter-spacing:.18em}
+
+@media (max-width:1100px){
+  .layout{grid-template-columns:1fr}
+  .tri{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Brand -->
+  <div class="brand">
+    <svg viewBox="0 0 200 200">
+      <defs><linearGradient id="lg" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#3D9BFF"/><stop offset="100%" stop-color="#1A65E5"/></linearGradient></defs>
+      <rect width="200" height="200" rx="40" fill="url(#lg)"/>
+      <g transform="translate(20,46)">
+        <line x1="0" y1="100" x2="160" y2="100" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+        <line x1="26" y1="100" x2="26" y2="22" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+        <line x1="134" y1="100" x2="134" y2="22" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+        <path d="M 4 50 Q 26 22 26 22 Q 80 92 134 22 Q 134 22 156 50" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="80" cy="68" r="9" fill="#1d8f6a"/>
+      </g>
+    </svg>
+    <div>
+      <div class="wm">Positiva<span class="light">Bridge<span class="dot">.</span></span></div>
+      <div class="sub">MVP · MESA DE ENTRADA</div>
+    </div>
+  </div>
+  <div class="divider"></div>
+
+  <!-- =====================================================
+       PASSO 1 — SETUP
+  ====================================================== -->
+  <section id="step-setup">
+    <div class="card">
+      <div class="card-title"><div><span class="kicker">Passo 1</span><h2>Configuração inicial</h2></div></div>
+      <div class="row" style="margin-bottom:16px">
+        <div>
+          <label>Chave da Anthropic API</label>
+          <input type="password" class="input" id="api-key" placeholder="sk-ant-api03-…" autocomplete="off">
+          <div class="muted" style="font-size:11px;margin-top:6px">Salva apenas no localStorage deste navegador. Nunca trafega para servidor terceiro.</div>
+        </div>
+        <div>
+          <label>CNPJ Empresa Credora (matriz)</label>
+          <input type="text" class="input" id="cnpj-matriz" value="19.355.455/0001-58">
+        </div>
+        <div>
+          <label>Razão Social Credora</label>
+          <input type="text" class="input" id="razao-matriz" value="CAPITAL LUBRIFICANTES LTDA">
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-save-setup">Salvar e continuar</button>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       PASSO 2 — UPLOAD
+  ====================================================== -->
+  <section id="step-upload" class="hidden">
+    <div class="card">
+      <div class="card-title"><div><span class="kicker">Passo 2</span><h2>Suba o lote</h2></div>
+        <button class="btn btn-ghost btn-sm" id="btn-edit-setup">← editar configuração</button>
+      </div>
+      <div class="dropzone" id="dropzone">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        </div>
+        <h3>Arraste o arquivo ZIP ou clique para enviar</h3>
+        <div class="muted" style="font-size:13px">Aceita ZIP contendo PDFs (extratos AutoCom) e XLSX (fichas)</div>
+        <div class="badges"><span class="badge">ZIP</span><span class="badge">PDF</span><span class="badge">XLSX</span></div>
+        <input type="file" id="file-input" accept=".zip" style="display:none">
+      </div>
+      <div id="file-info" class="hidden" style="margin-top:16px">
+        <div class="alert info">
+          <strong id="fi-name"></strong> · <span id="fi-size"></span> · <span id="fi-items"></span>
+        </div>
+        <button class="btn btn-primary" id="btn-process">Processar lote</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       PASSO 3 — PROCESSAMENTO AO VIVO
+  ====================================================== -->
+  <section id="step-processing" class="hidden">
+    <div class="card">
+      <div class="card-title"><div><span class="kicker">Passo 3</span><h2>Processando em tempo real</h2></div></div>
+      <div class="stats">
+        <div class="stat"><div class="label">PDFs lidos</div><div class="value" id="s-pdfs">0</div></div>
+        <div class="stat"><div class="label">Fichas lidas</div><div class="value" id="s-fichas">0</div></div>
+        <div class="stat"><div class="label">Títulos extraídos</div><div class="value" id="s-titulos">0</div></div>
+        <div class="stat green"><div class="label">Custo estimado</div><div class="value" id="s-custo">USD 0.00</div></div>
+      </div>
+      <div id="proc-list" class="progress-list"></div>
+    </div>
+    <div class="card" id="diag-card" style="display:none">
+      <div class="card-title"><div><span class="kicker">Diagnóstico</span><h2>Cruzamento ficha × extrato</h2></div></div>
+      <div id="diag-content" style="font-family:'Space Grotesk',monospace;font-size:11.5px;line-height:1.6"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       PASSO 4 — TRIAGEM
+  ====================================================== -->
+  <section id="step-triagem" class="hidden">
+    <div class="card-title" style="margin-bottom:16px">
+      <div><span class="kicker">Passo 4</span><h2 style="margin-top:4px">Triagem do lote</h2></div>
+      <div class="muted" style="font-size:12px" id="tri-summary"></div>
+    </div>
+    <div class="layout">
+      <div>
+        <div class="tri">
+          <div class="col aptos">
+            <div class="col-head">
+              <div><span class="dot"></span><span class="name">Aptos a envio</span></div>
+              <span class="count" id="ct-aptos">0</span>
+            </div>
+            <div class="col-body" id="list-aptos"></div>
+          </div>
+          <div class="col bloq">
+            <div class="col-head">
+              <div><span class="dot"></span><span class="name">Bloqueados</span></div>
+              <span class="count" id="ct-bloq">0</span>
+            </div>
+            <div class="col-body" id="list-bloq"></div>
+          </div>
+          <div class="col duv">
+            <div class="col-head">
+              <div><span class="dot"></span><span class="name">Para sua decisão</span></div>
+              <span class="count" id="ct-duv">0</span>
+            </div>
+            <div class="col-body" id="list-duv"></div>
+          </div>
+        </div>
+        <div style="margin-top:18px;padding:18px;background:var(--card);border:1px solid var(--rule);border-radius:12px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="muted" style="font-size:12px">Pronto para o Konfiansa</div>
+            <div style="font-family:'Nunito';font-weight:800;font-size:22px;color:var(--green)" id="tot-aptos">0 títulos · R$ 0,00</div>
+          </div>
+          <button class="btn btn-success" id="btn-export">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Gerar arquivo do Konfiansa
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel de regras -->
+      <div class="panel">
+        <h3 style="font-size:15px;margin-bottom:6px">Regras de elegibilidade</h3>
+        <div class="muted" style="font-size:11px;margin-bottom:14px">Ligue/desligue para reclassificar a triagem em tempo real.</div>
+
+        <div class="rule">
+          <div class="rule-head"><div class="rule-name">Saldo mínimo</div><div class="toggle" data-rule="saldo_min"></div></div>
+          <div class="rule-desc">Bloqueia títulos com valor abaixo do mínimo.</div>
+          <div class="rule-val"><input type="number" class="input" id="v-saldo-min" value="150" min="0" step="10"><span class="unit">R$</span></div>
+        </div>
+
+        <div class="rule">
+          <div class="rule-head"><div class="rule-name">Idade máxima do papel</div><div class="toggle" data-rule="idade_max"></div></div>
+          <div class="rule-desc">Bloqueia títulos vencidos há mais que o limite. Regra de ouro: 180 dias.</div>
+          <div class="rule-val"><input type="number" class="input" id="v-idade-max" value="180" min="1" step="30"><span class="unit">dias</span></div>
+        </div>
+
+        <div class="rule">
+          <div class="rule-head"><div class="rule-name">Lista negra</div><div class="toggle" data-rule="lista_negra"></div></div>
+          <div class="rule-desc">Bloqueia CNPJs/CPFs específicos. Um por linha.</div>
+          <div class="rule-val" style="display:block"><textarea class="input" id="v-lista-negra" rows="2" placeholder="00.000.000/0000-00" style="width:100%;font-family:'Space Grotesk';font-size:11.5px"></textarea></div>
+        </div>
+
+        <div class="rule">
+          <div class="rule-head"><div class="rule-name">Sem ficha cadastral</div><div class="toggle" data-rule="sem_ficha"></div></div>
+          <div class="rule-desc">Bloqueia títulos sem ficha. Quando OFF, vão para "Para sua decisão".</div>
+        </div>
+
+        <div class="rule">
+          <div class="rule-head"><div class="rule-name">Valor: usar saldo devedor</div><div class="toggle" data-rule="usar_saldo"></div></div>
+          <div class="rule-desc">Padrão é usar VALOR DE FACE. Ligue só se a Positiva NÃO calcular o próprio juro.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       PASSO 5 — SUCESSO
+  ====================================================== -->
+  <section id="step-success" class="hidden">
+    <div class="success-card">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+      <h2>Lote pronto para importar</h2>
+      <p>Arquivo gerado no layout do Konfiansa, com auditoria e resumo nas abas adicionais.</p>
+      <div class="metrics">
+        <div class="metric"><div class="v" id="m-titulos">0</div><div class="l">títulos</div></div>
+        <div class="metric"><div class="v" id="m-valor">R$ 0</div><div class="l">valor total</div></div>
+        <div class="metric"><div class="v" id="m-tempo">0s</div><div class="l">tempo total</div></div>
+      </div>
+      <button class="btn btn-primary" id="btn-novo">Processar novo lote</button>
+    </div>
+  </section>
+
+  <footer>POSITIVA BRIDGE · MVP · Identidade Bridge v1</footer>
+</div>
+
+<script>
+/* ============================================================
+   Configuração inicial
+============================================================ */
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+const state = {
+  apiKey: "",
+  cnpjMatriz: "",
+  razaoMatriz: "",
+  zipFile: null,
+  zipItems: [],
+  extratos: [],     // [{path, filial, filial_codigo, cliente_codigo, razao_social, titulos:[]}]
+  fichas: {},       // {ult4: {codigo, cnpj, razao_social, ...}}
+  raw: [],          // linhas combinadas extrato × ficha (antes da triagem)
+  decisoes: {},     // {linhaId: 'incluir' | 'bloquear'} para títulos da coluna duvidosos
+  startedAt: 0,
+  estimatedCost: 0,
+};
+
+const rules = {
+  saldo_min: false,
+  idade_max: false,
+  lista_negra: false,
+  sem_ficha: false,
+  usar_saldo: false,
+};
+
+/* ============================================================
+   PASSO 1 — Setup
+============================================================ */
+function loadSetup(){
+  state.apiKey = localStorage.getItem("bridge.apiKey") || "";
+  state.cnpjMatriz = localStorage.getItem("bridge.cnpj") || "19.355.455/0001-58";
+  state.razaoMatriz = localStorage.getItem("bridge.razao") || "CAPITAL LUBRIFICANTES LTDA";
+  if (state.apiKey) $("#api-key").value = state.apiKey;
+  $("#cnpj-matriz").value = state.cnpjMatriz;
+  $("#razao-matriz").value = state.razaoMatriz;
+  if (state.apiKey) {
+    // pula direto pro upload se já tinha chave salva
+    showStep("step-upload");
+  }
+}
+
+$("#btn-save-setup").addEventListener("click", () => {
+  const k = $("#api-key").value.trim();
+  const c = $("#cnpj-matriz").value.trim();
+  const r = $("#razao-matriz").value.trim();
+  if (!k || !k.startsWith("sk-ant-")) { alert("Chave da Anthropic API inválida (deve começar com sk-ant-)"); return; }
+  if (!c) { alert("Preencha o CNPJ da matriz."); return; }
+  state.apiKey = k; state.cnpjMatriz = c; state.razaoMatriz = r;
+  localStorage.setItem("bridge.apiKey", k);
+  localStorage.setItem("bridge.cnpj", c);
+  localStorage.setItem("bridge.razao", r);
+  showStep("step-upload");
+});
+
+$("#btn-edit-setup").addEventListener("click", () => showStep("step-setup"));
+
+function showStep(id){
+  ["step-setup","step-upload","step-processing","step-triagem","step-success"].forEach(s => {
+    $("#"+s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ============================================================
+   PASSO 2 — Upload
+============================================================ */
+const dz = $("#dropzone");
+const fi = $("#file-input");
+
+dz.addEventListener("click", () => fi.click());
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+dz.addEventListener("drop", e => {
+  e.preventDefault(); dz.classList.remove("dragover");
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fi.addEventListener("change", e => { if (e.target.files.length) handleFile(e.target.files[0]); });
+
+async function handleFile(file){
+  if (!file.name.toLowerCase().endsWith(".zip")) { alert("Envie um arquivo .zip"); return; }
+  state.zipFile = file;
+  const buf = await file.arrayBuffer();
+  const zip = await JSZip.loadAsync(buf);
+  const items = [];
+  zip.forEach((path, entry) => { if (!entry.dir) items.push({path, entry}); });
+  state.zipItems = items;
+  const pdfs = items.filter(i => i.path.toLowerCase().endsWith(".pdf")).length;
+  const xlsxs = items.filter(i => i.path.toLowerCase().endsWith(".xlsx")).length;
+  $("#fi-name").textContent = file.name;
+  $("#fi-size").textContent = (file.size/1024/1024).toFixed(2) + " MB";
+  $("#fi-items").textContent = `${pdfs} PDFs e ${xlsxs} fichas XLSX`;
+  $("#file-info").classList.remove("hidden");
+  // estimativa de custo: cada ficha = ~$0.005 (input ~2000 tokens visão + output ~500 tokens em sonnet)
+  state.estimatedCost = xlsxs * 0.005;
+}
+
+$("#btn-process").addEventListener("click", () => {
+  if (state.estimatedCost > 0.10) {
+    if (!confirm(`Vai processar ${state.zipItems.filter(i=>i.path.toLowerCase().endsWith(".xlsx")).length} fichas via Anthropic API.\nCusto estimado: USD ${state.estimatedCost.toFixed(2)}.\n\nConfirma?`)) return;
+  }
+  startProcessing();
+});
+
+/* ============================================================
+   PASSO 3 — Processamento ao vivo
+============================================================ */
+async function startProcessing(){
+  showStep("step-processing");
+  state.startedAt = Date.now();
+  state.extratos = []; state.fichas = {};
+  $("#proc-list").innerHTML = "";
+
+  const pdfs = state.zipItems.filter(i => i.path.toLowerCase().endsWith(".pdf"));
+  const xlsxs = state.zipItems.filter(i => i.path.toLowerCase().endsWith(".xlsx"));
+
+  // todos os itens viram linhas com status
+  const allItems = [...pdfs, ...xlsxs];
+  allItems.forEach(i => {
+    const el = document.createElement("div");
+    el.className = "item";
+    el.dataset.path = i.path;
+    el.innerHTML = `
+      <div class="name">${i.path}</div>
+      <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+      <div class="status">na fila</div>
+    `;
+    $("#proc-list").appendChild(el);
+  });
+
+  // Processa PDFs primeiro (rápido, local)
+  for (const item of pdfs) {
+    await processPdf(item);
+  }
+
+  // Processa fichas (chamada Anthropic, mais lento)
+  for (const item of xlsxs) {
+    await processFicha(item);
+  }
+
+  // Cruza
+  buildRaw();
+  // Aplica regras e mostra triagem
+  applyRulesAndRender();
+  showStep("step-triagem");
+}
+
+function setItemStatus(path, text, cls=""){
+  const el = $$(`.progress-list .item`).find(e => e.dataset.path === path);
+  if (!el) return;
+  el.querySelector(".status").textContent = text;
+  el.querySelector(".status").className = "status " + cls;
+  el.querySelector(".bar-fill").style.width = (cls === "ok" || cls === "err") ? "100%" : "60%";
+}
+
+/* ---------- PDF: extrai texto + parseia ---------- */
+async function processPdf(item){
+  setItemStatus(item.path, "lendo…");
+  try {
+    const buf = await item.entry.async("arraybuffer");
+    const text = await pdfToText(buf);
+    const parsed = parseExtrato(text, item.path);
+    if (parsed) {
+      console.log(`[EXTRATO] ${item.path} → cliente="${parsed.cliente_codigo}", chave="${(parsed.cliente_codigo||"").slice(-4).padStart(4,'0')}", razão="${parsed.razao_social}", ${parsed.titulos.length} títulos`);
+      state.extratos.push(parsed);
+    }
+    const nTit = parsed ? parsed.titulos.length : 0;
+    setItemStatus(item.path, `✓ ${nTit} títulos`, "ok");
+    $("#s-pdfs").textContent = state.extratos.length;
+    $("#s-titulos").textContent = state.extratos.reduce((s,e)=>s+e.titulos.length, 0);
+  } catch (e) {
+    console.error("[EXTRATO ERRO]", item.path, e);
+    setItemStatus(item.path, "✗ erro: " + e.message, "err");
+  }
+}
+
+async function pdfToText(arrayBuffer){
+  const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+  let txt = "";
+  for (let p=1; p<=pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    // reconstrói com posição Y aproximando layout
+    const items = content.items;
+    let lastY = null, line = "";
+    for (const it of items) {
+      const y = Math.round(it.transform[5]);
+      if (lastY !== null && Math.abs(y - lastY) > 3) {
+        txt += line + "\n";
+        line = "";
+      }
+      line += it.str + " ";
+      lastY = y;
+    }
+    if (line) txt += line + "\n";
+  }
+  return txt;
+}
+
+function parseExtrato(texto, path){
+  const out = {path, filial:null, filial_codigo:null, cliente_codigo:null, razao_social:null, nome_fantasia:null, titulos:[], raw_total:null};
+
+  // Estratégia robusta: roda os regex no texto INTEIRO (não linha a linha)
+  // assim independemos de como PDF.js quebrou as linhas.
+
+  // 1) Filial: "NN - CAPITAL LUBRIFICANTES - NOME Data:"
+  const mFil = texto.match(/(\d{2})\s*-\s*CAPITAL\s+LUBRIFICANTES\s*-\s*([A-ZÀ-Ú\s]+?)\s+Data\s*:/i);
+  if (mFil) {
+    out.filial_codigo = mFil[1];
+    out.filial = mFil[2].trim();
+  }
+
+  // 2) Cliente: "EXTRATO DO CLIENTE: 01905384 - RAZÃO SOCIAL"
+  // Aceita variações: "EXTRATO DO CLIENTE:01905384-NOME" sem espaços
+  const mCli = texto.match(/EXTRATO\s+DO\s+CLIENTE\s*:\s*(\d+)\s*-\s*([^\n\r]+?)(?:\s*$|\s+(?:MCD|MF|H\s+R|J\s+J|L\s+M|J\.|M\s+F|54\.|51\.|55\.|57\.|59\.|60\.|61\.|62\.|S\s+R|TROCA|RUMO|TVM|JR|ROCADEIRAS|IVESUL|GW|MP|TIGRE|ARF|PR\s+FILTROS|MARINA|POSTO|SERRARIA|LIDER|PERÍODO|PERIODO))/i);
+  if (mCli) {
+    out.cliente_codigo = mCli[1];
+    out.razao_social = mCli[2].trim().replace(/\s+/g, ' ');
+  } else {
+    // fallback simples
+    const mCliSimples = texto.match(/EXTRATO\s+DO\s+CLIENTE\s*:\s*(\d+)\s*-\s*([^\n\r]+)/i);
+    if (mCliSimples) {
+      out.cliente_codigo = mCliSimples[1];
+      // Pega só até onde tiver sentido (até "PERÍODO" ou quebra de linha)
+      let r = mCliSimples[2].trim();
+      r = r.replace(/\s+(PERÍODO|PERIODO|TÍTULO|TITULO|Pág).*$/i, '');
+      out.razao_social = r.trim().replace(/\s+/g, ' ');
+    }
+  }
+
+  // 3) Nome fantasia: linha curta que vem entre o cliente e o "PERÍODO"
+  // Geralmente até 40 chars
+  if (out.cliente_codigo) {
+    const idx = texto.search(/EXTRATO\s+DO\s+CLIENTE/i);
+    const trecho = texto.slice(idx, idx + 500);
+    const linhas = trecho.split(/\n+/);
+    // procura a primeira linha curta DEPOIS da linha do cliente, antes do PERÍODO
+    for (let i=1; i<linhas.length; i++) {
+      const ln = linhas[i].trim();
+      if (!ln) continue;
+      if (/PERÍODO|PERIODO|TÍTULO|TITULO|Pág/i.test(ln)) break;
+      if (ln.length > 3 && ln.length < 60 && !/^\d/.test(ln)) {
+        out.nome_fantasia = ln;
+        break;
+      }
+    }
+  }
+
+  // 4) Títulos: regex global, multi-linha
+  // Padrão: 11 dígitos, espaço, data, espaço, data, [opcional data], 6 valores, situação, [aut]
+  const titRe = /(\d{11})\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{2}\/\d{2}\/\d{4})?\s*([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)\s+(VENCID\.\s*\d+\s*D\.|EM ABERTO|A VENCER|VENCIDO)(?:\s+(\S+))?/g;
+  let m;
+  while ((m = titRe.exec(texto)) !== null) {
+    out.titulos.push({
+      numero: m[1], emissao: m[2], vencto: m[3], pagto: m[4]||null,
+      vl_parcela: m[5], vl_amortizado: m[6], vl_juro_pago_desc: m[7],
+      vl_total_pago: m[8], vl_juro_devedor: m[9], vl_saldo_devedor: m[10],
+      situacao: m[11], autorizacao: m[12]||null
+    });
+  }
+
+  // 5) Total
+  const mTot = texto.match(/TOTAIS\s*->\s*([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)/);
+  if (mTot) out.raw_total = {parcela:mTot[1], amortizado:mTot[2], juro_desc:mTot[3], total_pago:mTot[4], juro_devedor:mTot[5], saldo_devedor:mTot[6]};
+
+  return out;
+}
+
+/* ---------- Ficha: extrai imagem + chama Anthropic ---------- */
+async function processFicha(item){
+  setItemStatus(item.path, "lendo imagem…");
+  try {
+    // Ignora lixo do macOS
+    const fileName = item.path.split('/').pop();
+    if (fileName.startsWith('._') || item.path.includes('__MACOSX')) {
+      setItemStatus(item.path, "✗ arquivo de sistema ignorado", "err");
+      return;
+    }
+
+    const buf = await item.entry.async("arraybuffer");
+    const img = await extractFichaImage(buf);
+    if (!img) throw new Error("Sem imagem embutida na ficha");
+
+    setItemStatus(item.path, "consultando IA…");
+    const dados = await callAnthropicVision(img);
+
+    // === MATCH ROBUSTO ===
+    // PRIORIDADE: nome do arquivo (vem do humano que organizou o ZIP) > código lido pela IA (pode alucinar dígitos)
+    const nameMatch = fileName.match(/0*(\d{1,8})/);
+    const keyFromName = nameMatch ? nameMatch[1].slice(-4).padStart(4, '0') : null;
+    const dadosCodigo = (dados.codigo || '').replace(/\D/g, '');
+    const keyFromAI = dadosCodigo ? dadosCodigo.slice(-4).padStart(4, '0') : null;
+
+    // Nome do arquivo SEMPRE vence se existir. IA é só fallback.
+    const key = keyFromName || keyFromAI;
+    if (!key) throw new Error("Nenhuma chave válida extraída");
+
+    // Aviso quando chave do nome e da IA divergem (IA provavelmente alucinou)
+    if (keyFromName && keyFromAI && keyFromName !== keyFromAI) {
+      console.warn(`[FICHA] ${fileName}: divergência detectada — nome="${keyFromName}" mas IA leu "${keyFromAI}". Usando nome do arquivo.`);
+    }
+
+    const cnpjLimpo = (dados.cnpj || '').replace(/\D/g, '');
+
+    state.fichas[key] = {...dados, _path: item.path, _keyFromName: keyFromName, _keyFromAI: keyFromAI, _cnpjLimpo: cnpjLimpo};
+    console.log(`[FICHA] ${fileName} → keys: nome="${keyFromName}", IA="${keyFromAI}", final="${key}", cnpj="${cnpjLimpo}"`);
+
+    setItemStatus(item.path, `✓ ${dados.razao_social || "ficha lida"} (chave ${key})`, "ok");
+    $("#s-fichas").textContent = Object.keys(state.fichas).length;
+    state.estimatedCost += 0.005;
+    $("#s-custo").textContent = "USD " + state.estimatedCost.toFixed(2);
+  } catch (e) {
+    console.error("[FICHA ERRO]", item.path, e);
+    setItemStatus(item.path, "✗ " + e.message, "err");
+  }
+}
+
+async function extractFichaImage(arrayBuffer){
+  // O XLSX é um zip; a imagem fica em xl/media/imageN.png
+  const zip = await JSZip.loadAsync(arrayBuffer);
+  let imgFile = null;
+  zip.forEach((p, entry) => {
+    if (!imgFile && p.startsWith("xl/media/") && /\.(png|jpe?g)$/i.test(p)) imgFile = entry;
+  });
+  if (!imgFile) return null;
+  const blob = await imgFile.async("blob");
+  // converte para base64
+  return await new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve({
+      mediaType: blob.type || "image/png",
+      base64: r.result.split(",")[1]
+    });
+    r.onerror = () => reject(new Error("Falha ao ler imagem"));
+    r.readAsDataURL(blob);
+  });
+}
+
+const PROMPT_FICHA = `Você é um extrator de dados de fichas cadastrais do sistema AutoCom (software de gestão de oficinas/postos). A imagem é um print da tela "Alteração de Cliente" do AutoCom.
+
+ATENÇÃO ESPECIAL ao campo "Código" no canto superior esquerdo: a fonte do AutoCom é pequena e os dígitos 5, 6 e 8 podem ser confundidos. LEIA COM CUIDADO, dígito por dígito. Se não tiver 100% de certeza de algum dígito do código, deixe o código vazio "".
+
+Extraia EXATAMENTE os campos a seguir, retornando APENAS um JSON válido (sem comentários, sem markdown, sem texto fora do JSON):
+
+{
+  "codigo": "string com o código completo do cliente (campo Código, ex: 01905384). Se houver QUALQUER dúvida em algum dígito, retornar string vazia",
+  "tipo": "PJ" ou "PF" (se tem CNPJ é PJ; se tem CPF é PF),
+  "cnpj": "string com CNPJ ou CPF formatado como aparece (ex: 41.142.294/0001-73 ou 065.296.599-78)",
+  "razao_social": "Razão Social (PJ) ou Nome completo (PF)",
+  "nome_fantasia": "Nome Fantasia (PJ); se PF retornar string vazia",
+  "cep": "CEP da aba Cobrança formatado como aparece (ex: 84.031-030)",
+  "cidade": "Cidade",
+  "uf": "UF (2 letras)",
+  "endereco": "Endereço completo com número como aparece",
+  "complemento": "Complemento (pode estar vazio)",
+  "bairro": "Bairro",
+  "telefone": "Telefone como aparece (com DDD se tiver)",
+  "celular": "Celular como aparece",
+  "contato": "Campo Contato como aparece (pode ter nome + telefone)",
+  "email": "E-Mail como aparece",
+  "vendedor": "Nome do Vendedor (não o código, só o nome)"
+}
+
+Regras críticas:
+- Se um campo estiver vazio na tela, retorne string vazia "".
+- Nunca invente valor: se não conseguir ler com clareza, retorne string vazia.
+- Mantenha a formatação visual brasileira (pontos no CNPJ, hífen no CEP, parênteses no DDD).
+- Para o campo "vendedor", pegue apenas o nome (ex: "RODRIGO CORREIA"), não o código.
+- Retorne SOMENTE o JSON, sem nenhuma palavra antes ou depois.`;
+
+async function callAnthropicVision(img){
+  const body = {
+    model: "claude-sonnet-4-20250514",
+    max_tokens: 1024,
+    messages: [{
+      role: "user",
+      content: [
+        { type: "image", source: { type: "base64", media_type: img.mediaType, data: img.base64 } },
+        { type: "text", text: PROMPT_FICHA }
+      ]
+    }]
+  };
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": state.apiKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`API ${res.status}: ${errText.slice(0,200)}`);
+  }
+  const data = await res.json();
+  const text = data.content[0].text.trim();
+  // tenta parsear: pode vir com ```json ... ``` ou puro
+  const clean = text.replace(/^```json\s*/i, "").replace(/^```\s*/, "").replace(/```\s*$/, "").trim();
+  try {
+    return JSON.parse(clean);
+  } catch (e) {
+    throw new Error("JSON inválido da IA: " + clean.slice(0,100));
+  }
+}
+
+/* ============================================================
+   Orquestração — cruza ficha × extrato em "raw"
+============================================================ */
+function brToNum(s) { return parseFloat(s.replace(/\./g,"").replace(",",".")); }
+function soDig(s) { return (s||"").replace(/\D/g,""); }
+function splitDDD(tel){
+  const d = soDig(tel);
+  if (!d) return ["",""];
+  let x = d;
+  if (x.length === 11 && x[0] === "0") x = x.slice(1);
+  if (x.length === 10 || x.length === 11) return [x.slice(0,2), x.slice(2)];
+  if (x.length >= 12) return [x.slice(0,2), x.slice(2,12)];
+  return ["", x];
+}
+function melhorTel(f){
+  for (const k of ["celular","telefone","contato"]) {
+    const v = f[k] || "";
+    if (soDig(v).length >= 10) return v;
+  }
+  return f.telefone || "";
+}
+function parcelaReal(num){ return num && num.length >= 4 ? num.slice(-4,-2) : ""; }
+function idadeDias(vencto){
+  const [d,m,y] = vencto.split("/").map(Number);
+  const venc = new Date(y, m-1, d);
+  const hoje = new Date();
+  return Math.floor((hoje - venc)/(86400000));
+}
+
+function buildRaw(){
+  const raw = [];
+  const diag = { extratos: [], fichas: [], matches: 0, semFicha: 0 };
+  let lineId = 0;
+
+  // Lista de fichas pra log
+  Object.entries(state.fichas).forEach(([k, f]) => {
+    diag.fichas.push({ chave: k, razao: f.razao_social || "—", cnpj: f._cnpjLimpo || "—", path: f._path });
+  });
+
+  // Constrói índice de CNPJ → ficha pra match secundário
+  const fichaPorCnpj = {};
+  Object.values(state.fichas).forEach(f => {
+    if (f._cnpjLimpo) fichaPorCnpj[f._cnpjLimpo] = f;
+  });
+
+  for (const ext of state.extratos) {
+    const cod = ext.cliente_codigo || "";
+    // 3 estratégias de chave do extrato
+    const k1 = cod.slice(-4).padStart(4, '0');           // últimos 4
+    const k2 = cod.replace(/^0+/, '').slice(-4).padStart(4, '0'); // remove zeros à esquerda, depois últimos 4
+    let ficha = state.fichas[k1] || state.fichas[k2] || null;
+
+    // se ainda não bateu por chave, tenta por CNPJ extraído do nome do devedor do extrato (improvável, deixa pra depois)
+    const matchType = ficha ? (state.fichas[k1] ? "k1" : "k2") : "nenhum";
+
+    diag.extratos.push({
+      arquivo: ext.path,
+      cliente: cod,
+      chave: k1,
+      chaveAlt: k2 !== k1 ? k2 : null,
+      ficha: ficha ? ficha.razao_social : null,
+      match: matchType,
+      titulos: ext.titulos.length
+    });
+
+    if (ficha) diag.matches++; else diag.semFicha++;
+
+    for (const t of ext.titulos) {
+      const idade = idadeDias(t.vencto);
+      const face = brToNum(t.vl_parcela);
+      const saldo = brToNum(t.vl_saldo_devedor);
+      raw.push({
+        id: ++lineId,
+        cliente_codigo: cod,
+        ficha: ficha,
+        filial: ext.filial,
+        razao_extrato: ext.razao_social,
+        nome_fantasia: ficha?.nome_fantasia || ext.nome_fantasia || "",
+        titulo: t.numero,
+        parcela: parcelaReal(t.numero),
+        emissao: t.emissao,
+        vencto: t.vencto,
+        idade_dias: idade,
+        valor_face: face,
+        valor_saldo: saldo,
+        situacao: t.situacao,
+      });
+    }
+  }
+  state.raw = raw;
+  renderDiag(diag);
+}
+
+function renderDiag(diag){
+  const card = $("#diag-card");
+  const cont = $("#diag-content");
+  card.style.display = "block";
+
+  let html = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px">
+      <div class="stat"><div class="label">Extratos com ficha</div><div class="value" style="color:var(--greenL)">${diag.matches}</div></div>
+      <div class="stat"><div class="label">Extratos sem ficha</div><div class="value" style="color:var(--amber)">${diag.semFicha}</div></div>
+      <div class="stat"><div class="label">Fichas indexadas</div><div class="value">${diag.fichas.length}</div></div>
+    </div>
+  `;
+
+  // Tabela: extrato × ficha
+  html += `<div style="margin-bottom:8px;color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase">Cruzamento por extrato</div>`;
+  html += `<table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr style="border-bottom:1px solid var(--rule);text-align:left">
+    <th style="padding:6px 8px">Arquivo</th><th>Cliente extrato</th><th>Chave</th><th>Ficha encontrada</th>
+  </tr></thead><tbody>`;
+  for (const e of diag.extratos) {
+    const ok = e.ficha ? "✓" : "✗";
+    const cor = e.ficha ? "var(--greenL)" : "var(--red)";
+    html += `<tr style="border-bottom:1px solid rgba(255,255,255,.04)">
+      <td style="padding:6px 8px;color:var(--mut)">${e.arquivo}</td>
+      <td>${e.cliente || "—"}</td>
+      <td style="color:${cor}">${ok} ${e.chave}</td>
+      <td>${e.ficha || "<span style='color:var(--red)'>nenhuma</span>"}</td>
+    </tr>`;
+  }
+  html += "</tbody></table>";
+
+  if (diag.fichas.length) {
+    html += `<div style="margin:18px 0 8px;color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase">Fichas indexadas</div>`;
+    html += `<table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr style="border-bottom:1px solid var(--rule);text-align:left">
+      <th style="padding:6px 8px">Chave</th><th>Razão Social</th><th>CNPJ</th><th>Arquivo</th>
+    </tr></thead><tbody>`;
+    for (const f of diag.fichas) {
+      html += `<tr style="border-bottom:1px solid rgba(255,255,255,.04)">
+        <td style="padding:6px 8px;color:var(--greenL);font-weight:700">${f.chave}</td>
+        <td>${f.razao}</td>
+        <td>${f.cnpj}</td>
+        <td style="color:var(--mut)">${f.path}</td>
+      </tr>`;
+    }
+    html += "</tbody></table>";
+  }
+
+  cont.innerHTML = html;
+}
+
+/* ============================================================
+   Triagem — aplica regras e classifica
+============================================================ */
+function classify(line){
+  // retorna {bucket: 'aptos'|'bloq'|'duv', motivos: []}
+  const motivos = [];
+  const valor = rules.usar_saldo ? line.valor_saldo : line.valor_face;
+  if (rules.saldo_min) {
+    const min = parseFloat($("#v-saldo-min").value) || 0;
+    if (valor < min) motivos.push(`Saldo abaixo de R$ ${min.toFixed(2)}`);
+  }
+  if (rules.idade_max) {
+    const max = parseInt($("#v-idade-max").value) || 999;
+    if (line.idade_dias > max) motivos.push(`Vencido há ${line.idade_dias} dias (limite ${max})`);
+  }
+  if (rules.lista_negra) {
+    const cnpjs = $("#v-lista-negra").value.split("\n").map(s => soDig(s)).filter(x=>x);
+    const lineCnpj = soDig(line.ficha?.cnpj || "");
+    if (lineCnpj && cnpjs.includes(lineCnpj)) motivos.push("CNPJ na lista negra");
+  }
+  if (rules.sem_ficha && !line.ficha) motivos.push("Sem ficha cadastral (faltam dados do devedor)");
+
+  if (motivos.length > 0) return { bucket: "bloq", motivos };
+
+  // sem motivos: apto. Mas: títulos sem ficha quando a regra está OFF vão pra "duvidosos"
+  if (!line.ficha) return { bucket: "duv", motivos: ["Sem ficha cadastral, mas regra desligada"] };
+  return { bucket: "aptos", motivos: [] };
+}
+
+function applyRulesAndRender(){
+  const aptos = [], bloq = [], duv = [];
+  state.raw.forEach(l => {
+    // decisão manual sobrescreve
+    if (state.decisoes[l.id] === "incluir") { aptos.push({...l, _motivos:[]}); return; }
+    if (state.decisoes[l.id] === "bloquear") { bloq.push({...l, _motivos:["bloqueado manualmente"]}); return; }
+    const c = classify(l);
+    if (c.bucket === "aptos") aptos.push({...l, _motivos:c.motivos});
+    else if (c.bucket === "bloq") bloq.push({...l, _motivos:c.motivos});
+    else duv.push({...l, _motivos:c.motivos});
+  });
+
+  $("#ct-aptos").textContent = aptos.length;
+  $("#ct-bloq").textContent = bloq.length;
+  $("#ct-duv").textContent = duv.length;
+
+  $("#list-aptos").innerHTML = aptos.map(renderTit).join("") || `<div class="muted" style="padding:14px;font-size:12px;text-align:center">Nenhum título apto</div>`;
+  $("#list-bloq").innerHTML  = bloq.map(renderTit).join("")  || `<div class="muted" style="padding:14px;font-size:12px;text-align:center">Nenhum bloqueio</div>`;
+  $("#list-duv").innerHTML   = duv.map(t => renderTit(t,true)).join("") || `<div class="muted" style="padding:14px;font-size:12px;text-align:center">Nada pra decidir</div>`;
+
+  const valorTotal = aptos.reduce((s,l) => s + (rules.usar_saldo ? l.valor_saldo : l.valor_face), 0);
+  $("#tot-aptos").textContent = `${aptos.length} títulos · R$ ${valorTotal.toLocaleString("pt-BR",{minimumFractionDigits:2})}`;
+  $("#tri-summary").textContent = `${state.raw.length} títulos lidos · ${aptos.length} aptos · ${bloq.length} bloqueados · ${duv.length} para decisão · usando ${rules.usar_saldo ? "saldo devedor" : "valor de face"}`;
+
+  // estado para export
+  state.aptos = aptos;
+}
+
+function renderTit(l, comAcoes=false){
+  const valor = rules.usar_saldo ? l.valor_saldo : l.valor_face;
+  const motivos = (l._motivos||[]).map(m => `<div class="motivo${m.includes("ficha")||m.includes("desligada")?" amber":""}">${m}</div>`).join("");
+  const nome = (l.ficha?.razao_social) || l.razao_extrato || "—";
+  const acoes = comAcoes ? `
+    <div class="actions">
+      <button class="btn b-incl" onclick="window.__decide(${l.id},'incluir')">Incluir</button>
+      <button class="btn b-bloq" onclick="window.__decide(${l.id},'bloquear')">Bloquear</button>
+    </div>` : "";
+  return `
+    <div class="tit">
+      <div class="nome" title="${nome}">${nome}</div>
+      <div class="meta">
+        <span>Vencto ${l.vencto} · ${l.idade_dias}d</span>
+        <span class="val">R$ ${valor.toLocaleString("pt-BR",{minimumFractionDigits:2})}</span>
+      </div>
+      ${motivos}
+      ${acoes}
+    </div>`;
+}
+
+window.__decide = function(id, decisao){
+  state.decisoes[id] = decisao;
+  applyRulesAndRender();
+};
+
+/* Toggles de regras */
+$$(".toggle").forEach(t => {
+  t.addEventListener("click", () => {
+    const k = t.dataset.rule;
+    rules[k] = !rules[k];
+    t.classList.toggle("on", rules[k]);
+    applyRulesAndRender();
+  });
+});
+// inputs de valor também disparam reclassificação
+["v-saldo-min","v-idade-max","v-lista-negra"].forEach(id => {
+  $("#"+id).addEventListener("input", () => applyRulesAndRender());
+});
+
+/* ============================================================
+   PASSO 5 — Exportar XLSX
+============================================================ */
+$("#btn-export").addEventListener("click", () => {
+  const aptos = state.aptos || [];
+  if (!aptos.length) { alert("Nenhum título apto para exportar."); return; }
+
+  const usarSaldo = rules.usar_saldo;
+  const cnpjMatriz = state.cnpjMatriz;
+  const razaoMatriz = state.razaoMatriz;
+
+  // ABA KONFIANSA
+  const headerKonf = [
+    "CNPJ Empresa Credora","Razão Social Credora","CNPJ/CPF Cliente","Nome Cliente",
+    "Endereço Cobrança","Bairro","Cidade","UF","CEP","DDD","Telefone","Espécie do Título",
+    "Identificação do Título","Parcela","Data Emissão","Data Vencto","Valor Aberto",
+    "Valor do Protesto","Observações","Cód. Identificador Devedor","Nome do Representante",
+    "DDD e Fone Representante","E-mail Devedor"
+  ];
+  const rowsKonf = aptos.map(l => {
+    const f = l.ficha || {};
+    const [ddd, num] = splitDDD(melhorTel(f));
+    return [
+      cnpjMatriz, razaoMatriz, f.cnpj || "", f.razao_social || l.razao_extrato || "",
+      f.endereco || "", f.bairro || "", f.cidade || "", f.uf || "", f.cep || "",
+      ddd, num, "DM", l.titulo, l.parcela, l.emissao, l.vencto,
+      usarSaldo ? l.valor_saldo : l.valor_face,
+      0,
+      `Filial credora: CAPITAL ${l.filial} · Situação: ${l.situacao}` + (l.nome_fantasia ? ` · Fantasia: ${l.nome_fantasia}` : ""),
+      l.cliente_codigo || "", f.vendedor || "", "", (f.email||"").toLowerCase()
+    ];
+  });
+
+  // ABA AUDITORIA
+  const headerAud = ["Cód. Cliente","Razão Social","Nome Fantasia","Filial Credora","Título","Parcela","Vencto","Valor (R$)","Idade (dias)","Regra 180d"];
+  const idadeMax = 180;
+  const rowsAud = aptos.map(l => [
+    l.cliente_codigo || "",
+    l.ficha?.razao_social || l.razao_extrato || "",
+    l.nome_fantasia || "",
+    l.filial || "",
+    l.titulo, l.parcela, l.vencto,
+    usarSaldo ? l.valor_saldo : l.valor_face,
+    l.idade_dias,
+    l.idade_dias <= idadeMax ? "DENTRO" : "FORA"
+  ]);
+
+  // ABA RESUMO
+  const totalVal = aptos.reduce((s,l) => s + (usarSaldo ? l.valor_saldo : l.valor_face), 0);
+  const clientesUnicos = new Set(aptos.map(l => l.cliente_codigo)).size;
+  const dentro = aptos.filter(l => l.idade_dias <= idadeMax);
+  const fora   = aptos.filter(l => l.idade_dias >  idadeMax);
+  const valDentro = dentro.reduce((s,l) => s + (usarSaldo ? l.valor_saldo : l.valor_face), 0);
+  const valFora   = fora.reduce((s,l) => s + (usarSaldo ? l.valor_saldo : l.valor_face), 0);
+
+  const resumo = [
+    ["RESUMO DO LOTE"],
+    [],
+    ["Total de títulos", aptos.length],
+    ["Total de clientes", clientesUnicos],
+    [`Valor total (${usarSaldo ? "saldo" : "face"})`, totalVal],
+    [],
+    ["REGRA DOS 180 DIAS"],
+    ["Status","Qtd","Valor (R$)","% do valor"],
+    ["DENTRO (≤180d)", dentro.length, valDentro, totalVal ? valDentro/totalVal : 0],
+    ["FORA (>180d)",   fora.length,   valFora,   totalVal ? valFora/totalVal : 0],
+  ];
+
+  // Monta workbook
+  const wb = XLSX.utils.book_new();
+  const wsK = XLSX.utils.aoa_to_sheet([headerKonf, ...rowsKonf]);
+  // larguras
+  wsK['!cols'] = [22,28,22,40,42,22,22,5,12,6,12,8,18,8,13,13,14,14,55,18,30,12,32].map(w => ({wch:w}));
+  // formato número nas colunas Q (17) e R (18)
+  for (let i=2; i<=rowsKonf.length+1; i++) {
+    if (wsK["Q"+i]) wsK["Q"+i].z = "#,##0.00";
+    if (wsK["R"+i]) wsK["R"+i].z = "#,##0.00";
+  }
+  XLSX.utils.book_append_sheet(wb, wsK, "Konfiansa");
+
+  const wsA = XLSX.utils.aoa_to_sheet([headerAud, ...rowsAud]);
+  wsA['!cols'] = [14,40,28,15,15,9,12,14,12,12].map(w=>({wch:w}));
+  for (let i=2; i<=rowsAud.length+1; i++) if (wsA["H"+i]) wsA["H"+i].z = "#,##0.00";
+  XLSX.utils.book_append_sheet(wb, wsA, "Auditoria");
+
+  const wsR = XLSX.utils.aoa_to_sheet(resumo);
+  wsR['!cols'] = [26,18,18,14].map(w=>({wch:w}));
+  // formatos
+  ["B3","B4","B5","B9","B10"].forEach(c => { if (wsR[c]) wsR[c].z = (c==="B3"||c==="B4") ? "0" : "R$ #,##0.00"; });
+  if (wsR["C9"]) wsR["C9"].z = "R$ #,##0.00";
+  if (wsR["C10"]) wsR["C10"].z = "R$ #,##0.00";
+  if (wsR["D9"]) wsR["D9"].z = "0.0%";
+  if (wsR["D10"]) wsR["D10"].z = "0.0%";
+  XLSX.utils.book_append_sheet(wb, wsR, "Resumo");
+
+  // download
+  const hoje = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `konfiansa_remessa_${hoje}.xlsx`);
+
+  // tela de sucesso
+  $("#m-titulos").textContent = aptos.length;
+  $("#m-valor").textContent = "R$ " + totalVal.toLocaleString("pt-BR",{minimumFractionDigits:2});
+  $("#m-tempo").textContent = Math.round((Date.now() - state.startedAt)/1000) + "s";
+  showStep("step-success");
+});
+
+$("#btn-novo").addEventListener("click", () => {
+  state.zipFile = null; state.zipItems = []; state.extratos = []; state.fichas = {}; state.raw = []; state.decisoes = {}; state.estimatedCost = 0;
+  $("#file-info").classList.add("hidden");
+  $("#file-input").value = "";
+  $("#s-pdfs").textContent = "0"; $("#s-fichas").textContent = "0"; $("#s-titulos").textContent = "0"; $("#s-custo").textContent = "USD 0.00";
+  showStep("step-upload");
+});
+
+// init
+loadSetup();
+</script>
+</body>
+</html>
